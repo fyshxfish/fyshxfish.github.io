@@ -170,7 +170,7 @@
   "/water/261115-牢骚/readme.md": {
     "type": "text",
     "src": "content/water/261115-牢骚/readme.md",
-    "revision": "59aad0ce7ab7",
+    "revision": "d8a0d37f826e",
     "format": "markdown",
     "internal": true
   },
