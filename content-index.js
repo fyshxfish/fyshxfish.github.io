@@ -52,7 +52,7 @@
   "/books/少年维特的烦恼.md": {
     "type": "text",
     "src": "content/books/少年维特的烦恼.md",
-    "revision": "cf95c796bbf0",
+    "revision": "7177b1a643f7",
     "format": "markdown"
   },
   "/books/恋人絮语.md": {
@@ -161,6 +161,19 @@
     "format": "markdown",
     "internal": true
   },
+  "/water/261115-牢骚/image.png": {
+    "type": "image",
+    "src": "content/water/261115-牢骚/image.png",
+    "revision": "98191fbdca98",
+    "article": "/water/261115-牢骚/readme.md"
+  },
+  "/water/261115-牢骚/readme.md": {
+    "type": "text",
+    "src": "content/water/261115-牢骚/readme.md",
+    "revision": "59aad0ce7ab7",
+    "format": "markdown",
+    "internal": true
+  },
   "/water/XXXXXX-WELCOME/000000-WELCOME.md": {
     "type": "text",
     "src": "content/water/XXXXXX-WELCOME/000000-WELCOME.md",
@@ -211,5 +224,5 @@
     }
   }
   Object.assign(window.FS.files, files);
-  window.FS.updatedAt = "2026-11-09";
+  window.FS.updatedAt = "2026-11-15";
 })();
