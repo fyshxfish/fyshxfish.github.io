@@ -28,7 +28,7 @@
   "/.secret.txt": {
     "type": "text",
     "src": "content/pages/.secret.txt",
-    "revision": "3c59021d15e7",
+    "revision": "16bc9d7ac004",
     "format": "text"
   },
   "/books/博尔赫斯.md": {
@@ -170,7 +170,30 @@
   "/water/261115-牢骚/readme.md": {
     "type": "text",
     "src": "content/water/261115-牢骚/readme.md",
-    "revision": "d8a0d37f826e",
+    "revision": "99e94059943e",
+    "format": "markdown",
+    "internal": true
+  },
+  "/water/261116-/1.png": {
+    "type": "image",
+    "src": "content/water/261116-/1.png",
+    "revision": "f18f36a873b6",
+    "photoOrder": 0,
+    "photoCaption": "本来下单的是 60mm 的，和 70mm 的差价是 70 元，又赚 70！还是说我本来会不慎多花 70？",
+    "article": "/water/261116-/readme.md"
+  },
+  "/water/261116-/2.png": {
+    "type": "image",
+    "src": "content/water/261116-/2.png",
+    "revision": "984d9f9b29b2",
+    "photoOrder": 1,
+    "photoCaption": "六餐的蘸水菜，真心不错，蘸料很香~",
+    "article": "/water/261116-/readme.md"
+  },
+  "/water/261116-/readme.md": {
+    "type": "text",
+    "src": "content/water/261116-/readme.md",
+    "revision": "29c8ad89b91b",
     "format": "markdown",
     "internal": true
   },
@@ -224,5 +247,5 @@
     }
   }
   Object.assign(window.FS.files, files);
-  window.FS.updatedAt = "2026-11-15";
+  window.FS.updatedAt = "2026-11-17";
 })();

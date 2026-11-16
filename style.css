@@ -655,6 +655,8 @@ html, body {
 .code { background: var(--bg-alt); padding: 0 4px; border-radius: 3px; color: var(--orange); }
 .bold { font-weight: 700; }
 .md-line { display: block; }
+.md-ordered-list { margin: 0; padding-left: 3.5ch; list-style-position: outside; }
+.md-ordered-list > li { padding-left: .5ch; }
 .md-blank { display: block; height: 0.2lh; }
 .italic { font-style: italic; color: var(--muted); }
 

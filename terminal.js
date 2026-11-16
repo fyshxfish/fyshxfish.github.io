@@ -2164,23 +2164,52 @@
   // 4.5 渲染辅助 (markdown / 图片 / ASCII)
   // ====================================================================
   function renderMarkdown(text, target = null) {
-    const html = text
-      .split("\n")
-      .map(line => {
-        if (!line.trim()) return null;
-        if (/^#\s/.test(line))   return `<span class="h1">${esc(line.slice(2))}</span>`;
-        if (/^##\s/.test(line))  return `<span class="h2">${esc(line.slice(3))}</span>`;
-        if (/^###\s/.test(line)) return `<span class="h3">${esc(line.slice(4))}</span>`;
-        if (/^>\s/.test(line))   return `<span class="dim italic">${esc(line.slice(2))}</span>`;
-        return esc(line)
-          .replace(/`([^`]+)`/g, '<span class="code">$1</span>')
-          .replace(/\*\*([^*]+)\*\*/g, '<span class="bold">$1</span>')
-          .replace(/\*([^*]+)\*/g, '<span class="italic">$1</span>');
-      })
-      .map(line => line === null
-        ? '<span class="md-blank" aria-hidden="true"></span>'
-        : `<span class="md-line">${line}</span>`)
-      .join("");
+    const inline = (text, allowLinks = true) => {
+      const pattern = /`([^`]+)`|\[([^\]\n]+)\]\(((?:[^()\s]|\([^()\s]*\))+)\)|\*\*([^*]+)\*\*|~~([^~]+)~~|\*([^*]+)\*/g;
+      let html = "", end = 0;
+      for (const match of text.matchAll(pattern)) {
+        html += esc(text.slice(end, match.index));
+        const [, code, label, url, bold, deleted, italic] = match;
+        if (code !== undefined) html += `<span class="code">${esc(code)}</span>`;
+        else if (label !== undefined) {
+          const safe = !/[\u0000-\u0020\u007f\\]/.test(url) &&
+            (/^(?:https?:\/\/|mailto:)/i.test(url) || (!/^[^/?#]*:/.test(url) && !/^\/{2}/.test(url)));
+          html += allowLinks && safe
+            ? `<a class="link" href="${esc(url)}" target="_blank" rel="noopener noreferrer">${inline(label, false)}</a>`
+            : esc(match[0]);
+        } else if (bold !== undefined) html += `<span class="bold">${inline(bold, allowLinks)}</span>`;
+        else if (deleted !== undefined) html += `<del>${inline(deleted, allowLinks)}</del>`;
+        else html += `<span class="italic">${inline(italic, allowLinks)}</span>`;
+        end = match.index + match[0].length;
+      }
+      return html + esc(text.slice(end));
+    };
+    const blocks = [];
+    let ordered = false;
+    for (const line of text.split("\n")) {
+      const item = line.match(/^\s*(\d{1,9})[.)]\s+(.+)$/);
+      if (item) {
+        if (!ordered) blocks.push(`<ol class="md-ordered-list" start="${Number(item[1])}">`);
+        ordered = true;
+        blocks.push(`<li value="${Number(item[1])}">${inline(item[2])}</li>`);
+        continue;
+      }
+      if (ordered) { blocks.push("</ol>"); ordered = false; }
+      if (!line.trim()) {
+        blocks.push('<span class="md-blank" aria-hidden="true"></span>');
+        continue;
+      }
+      const renderLine = () => {
+        if (/^#\s/.test(line))   return `<span class="h1">${inline(line.slice(2))}</span>`;
+        if (/^##\s/.test(line))  return `<span class="h2">${inline(line.slice(3))}</span>`;
+        if (/^###\s/.test(line)) return `<span class="h3">${inline(line.slice(4))}</span>`;
+        if (/^>\s/.test(line))   return `<span class="dim italic">${inline(line.slice(2))}</span>`;
+        return inline(line);
+      };
+      blocks.push(`<span class="md-line">${renderLine()}</span>`);
+    }
+    if (ordered) blocks.push("</ol>");
+    const html = blocks.join("");
     if (target) target.innerHTML = html;
     else printHTML(html);
   }
@@ -2777,7 +2806,7 @@
 
     // 点终端区域聚焦到输入框；点标题栏/链接/弹层不抢焦点
     document.addEventListener("click", e => {
-      if (e.target.tagName === "A") return;
+      if (e.target.closest("a")) return;
       if (e.target.closest(".overlay")) return;
       if (e.target.closest(".titlebar")) return;
       focusInput();

@@ -357,6 +357,40 @@ test("water browser previews immediately, switches panes and preserves command i
   assert.equal(key("ArrowDown"), true);
 });
 
+test("Markdown renders safe links and strikethrough while preserving literal code", () => {
+  const context = vm.createContext({});
+  const terminal = source("terminal.js");
+  vm.runInContext(`
+    ${terminal.slice(terminal.indexOf("  function esc("), terminal.indexOf("  // ---------- 路径处理"))}
+    ${terminal.slice(terminal.indexOf("  function renderMarkdown("), terminal.indexOf("  function renderASCII("))}
+  `, context);
+  const render = text => { const target = {}; context.renderMarkdown(text, target); return target.innerHTML; };
+  const link = render('[**链接**](https://example.com/a_(b)?x=1&y=2)');
+  assert.match(link, /href="https:\/\/example.com\/a_\(b\)\?x=1&amp;y=2"/);
+  assert.match(link, /target="_blank" rel="noopener noreferrer"/);
+  assert.match(link, /class="bold">链接/);
+  assert.match(render('~~删除的 **文字**~~'), /<del>删除的 <span class="bold">文字<\/span><\/del>/);
+  assert.match(render('# [标题](https://example.com)'), /class="h1"><a /);
+  assert.match(render('> ~~引用~~'), /<del>引用<\/del>/);
+  assert.match(render('[邮件](mailto:hello@example.com)'), /href="mailto:hello@example.com"/);
+  assert.match(render('[本地](../readme.html)'), /href="\.\.\/readme.html"/);
+  for (const url of ['javascript:alert(1)', 'data:text/html,evil', '//example.com', 'https://example.com\\evil']) {
+    assert(!render(`[链接](${url})`).includes('<a '), url);
+  }
+  const code = render('`~~原文~~ [链接](https://example.com)`');
+  assert(!code.includes('<a '));
+  assert(!code.includes('<del>'));
+  assert.match(code, /class="code">~~原文~~/);
+  assert(!render('[<script>](https://example.com/"onclick="evil)').includes('<script>'));
+  assert.match(render('正文\n\n下一段'), /class="md-blank"/);
+  const list = render('1. **第一项**\n2. [第二项](https://example.com)\n\n3. ~~第三项~~\n正文');
+  assert.match(list, /<ol class="md-ordered-list" start="1"><li value="1"><span class="bold">第一项/);
+  assert.match(list, /<li value="2"><a /);
+  assert.match(list, /<ol class="md-ordered-list" start="3"><li value="3"><del>第三项/);
+  assert.match(list, /<\/ol><span class="md-line">正文/);
+  assert(!render('`1. 文字`\n3.14 不是列表').includes('<ol'));
+});
+
 test("cat preserves glob order, escapes Markdown and renders txt literally", async () => {
   const pending = new Map();
   const context = setup(url => new Promise(resolve => pending.set(decodeURIComponent(url.split("?")[0]), resolve)));
