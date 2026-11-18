@@ -43,6 +43,7 @@
   const KONAMI = "ArrowUpArrowUpArrowDownArrowDownArrowLeftArrowRightArrowLeftArrowRightba";
   let waterBrowser = null;
   const waterPhotoRatios = new Map();
+  const echoColors = new Map();
 
   function esc(s) {
     return String(s).replace(/[&<>"']/g, c => ({
@@ -1724,6 +1725,7 @@
           ["ls [-a] [path]",     "列出目录内容"],
           ["cd <path>",          "进入目录"],
           ["cat <file...>",      "查看文件"],
+          ["echoes [-n X]",       "随机读几条摘录"],
           ["pwd",                "当前路径"],
           ["tree [path]",        "目录树"],
           ["clear",              "清屏 (Ctrl+L)"],
@@ -1755,6 +1757,93 @@
         }
         const status = sound.status();
         print(`雨声：${status.enabled && status.volume ? "开" : "关"}，音量 ${status.volume}%。${status.active ? "" : "下雨时生效。"}`, "dim");
+      },
+    },
+
+    echoes: {
+      desc: "随机读几条摘录",
+      run(args) {
+        const valid = args.length === 0 || (args.length === 2 && args[0] === "-n" && /^[1-9]\d*$/.test(args[1]));
+        const count = args.length === 0 ? 1 : Number(args[1]);
+        if (!valid || !Number.isSafeInteger(count)) return printErr("用法: echoes [-n X]，X 为正整数。");
+        const paths = Object.keys(FILES).filter(path => FILES[path].echo && FILES[path].type === "text");
+        if (!paths.length) return print("还没有摘录。在 content/.echoes/ 中放入 .md 文件，运行 build 后即可使用。", "dim");
+        const slot = row("读取中…", "dim");
+        Promise.all(paths.map(path => window.FS.readFile(path)
+          .then(text => ({ path, text }))
+          .catch(error => ({ path, error })))).then(results => {
+          if (!slot.isConnected) return;
+          const pool = [];
+          for (const result of results) {
+            if (result.error) continue;
+            const paragraphs = result.text.replace(/\r\n?/g, "\n").split(/\n[ \t]*\n/);
+            for (const paragraph of paragraphs) {
+              const text = paragraph.trim();
+              if (text) pool.push({ path: result.path, text });
+            }
+          }
+          const failed = results.filter(result => result.error).length;
+          if (!pool.length) {
+            slot.className = failed ? "row bad" : "row dim";
+            slot.textContent = failed ? "echoes: 摘录暂时无法读取，请稍后重试。" : "还没有可读的摘录。";
+            return;
+          }
+          slot.className = "row echo-output";
+          slot.textContent = "";
+          const notice = text => {
+            const node = document.createElement("div");
+            node.className = "dim";
+            node.textContent = text;
+            slot.appendChild(node);
+          };
+          if (failed) notice(`有 ${failed} 份摘录文件暂时无法读取，先从其余内容中抽取。`);
+          if (count > pool.length) notice(`目前共有 ${pool.length} 条摘录，这次全部读给你。`);
+          const total = Math.min(count, pool.length);
+          const baseHue = Math.floor(Math.random() * 360);
+          // Sample paragraphs uniformly across all files, without repeating within this invocation.
+          for (let i = 0; i < total; i++) {
+            const pick = i + Math.floor(Math.random() * (pool.length - i));
+            [pool[i], pool[pick]] = [pool[pick], pool[i]];
+            const { path, text } = pool[i];
+            const quote = document.createElement("blockquote");
+            quote.className = "echo-excerpt";
+            if (!echoColors.has(text)) {
+              const hue = Math.floor((baseHue + i * 137.508 + Math.random() * 25) % 360);
+              const saturation = 48 + Math.floor(Math.random() * 18);
+              const lightness = 40 + Math.floor(Math.random() * 12);
+              echoColors.set(text, `hsl(${hue} ${saturation}% ${lightness}%)`);
+            }
+            quote.style.setProperty("--echo-ink", echoColors.get(text));
+            // A unique continuous contour for each slip, stretched over its full height.
+            let edge = `M0 0H${3 + Math.random() * 3}`;
+            for (let step = 0; step < 20; step++) {
+              const y = step * 12;
+              edge += `C${2 + Math.random() * 5} ${y + 4} ${2 + Math.random() * 5} ${y + 8} ${3 + Math.random() * 3} ${y + 12}`;
+            }
+            edge += "H0Z";
+            const svg = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 8 240" preserveAspectRatio="none"><path d="${edge}"/></svg>`;
+            quote.style.setProperty("--echo-edge", `url("data:image/svg+xml,${encodeURIComponent(svg)}")`);
+            const body = document.createElement("div");
+            if (FILES[path].format === "text") body.textContent = text;
+            else renderMarkdown(text, body);
+            const source = document.createElement("cite");
+            source.className = "echo-source";
+            const symbol = path.startsWith("/.echoes/music/") ? "♪ " : "";
+            source.textContent = symbol + "—— " + basename(path).replace(/\.(?:md|txt)$/i, "");
+            if (path.startsWith("/.echoes/book/")) {
+              const icon = document.createElement("span");
+              icon.innerHTML = '<svg class="echo-book" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" role="img" aria-label="书籍"><path fill-rule="evenodd" d="M10 2 21 4.7Q22.5 5 21.5 6.2L12.2 17Q11.8 17.6 11 17.4L3.8 15.5Q2.2 15.1 2 16.6Q1.8 18.2 3.6 18.7L14 21.3 21.2 12.7Q20.7 10.5 21.5 9.4Q22.1 8.5 22.8 9.3Q23.4 10 22.8 11.1Q22.5 11.8 23 13Q23.3 13.7 22.7 14.4L15 23Q14.5 23.5 13.5 23.2L3.1 20.5Q-.5 19.6.5 16Q.8 14.5 2 13L9 2.5Q9.4 1.9 10 2ZM10.2 5.6Q9.6 5.5 9.2 6L8.4 7Q8 7.6 8.7 7.8L16 9.6Q16.6 9.8 17 9.3L17.8 8.3Q18.2 7.7 17.5 7.5Z"/></svg>';
+              source.insertBefore(icon, source.firstChild);
+            }
+            quote.appendChild(body);
+            quote.appendChild(source);
+            slot.appendChild(quote);
+          }
+        }).catch(error => {
+          if (!slot.isConnected) return;
+          slot.className = "row bad";
+          slot.textContent = `echoes: ${error.message}`;
+        });
       },
     },
 

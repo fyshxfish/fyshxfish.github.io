@@ -38,6 +38,20 @@ class ContentIndexTests(unittest.TestCase):
             book.unlink()
             self.assertNotIn(key, build.generate_index(root))
 
+    def test_echoes_are_discovered_and_empty_files_skipped(self):
+        with tempfile.TemporaryDirectory() as folder:
+            root = Path(folder)
+            directory = root / "content/.echoes"
+            directory.mkdir(parents=True)
+            (directory / "摘录.md").write_text("正文\n\n—— 出处", encoding="utf-8")
+            (directory / "空白.md").write_text(" \n", encoding="utf-8")
+            files = build.generate_index(root)
+            self.assertEqual(set(files), {"/.echoes/摘录.md"})
+            self.assertTrue(files["/.echoes/摘录.md"]["echo"])
+            self.assertEqual(files["/.echoes/摘录.md"]["format"], "markdown")
+            (directory / "摘录.md").unlink()
+            self.assertEqual(build.generate_index(root), {})
+
     def test_conflicting_paths_fail(self):
         with tempfile.TemporaryDirectory() as folder:
             root = Path(folder)

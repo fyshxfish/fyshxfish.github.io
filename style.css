@@ -655,6 +655,43 @@ html, body {
 .code { background: var(--bg-alt); padding: 0 4px; border-radius: 3px; color: var(--orange); }
 .bold { font-weight: 700; }
 .md-line { display: block; }
+.echo-excerpt {
+  --echo-ink: var(--blue);
+  position: relative;
+  width: fit-content;
+  max-width: calc(100% - 8px);
+  margin: .75em 8px .75em 0;
+  padding: .6em 1em .5em;
+  border-left: 2px solid var(--echo-ink);
+  background: color-mix(in srgb, var(--echo-ink) 9%, var(--bg));
+}
+.echo-excerpt::after {
+  content: '';
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  right: -8px;
+  width: 8px;
+  background: inherit;
+  pointer-events: none;
+  -webkit-mask: var(--echo-edge) left top / 100% 100% no-repeat;
+  mask: var(--echo-edge) left top / 100% 100% no-repeat;
+}
+.echo-source {
+  display: block;
+  margin-top: .5em;
+  color: var(--muted);
+  font-size: .85em;
+  font-style: normal;
+  text-align: right;
+}
+.echo-book {
+  width: 1.05em;
+  height: 1em;
+  margin-right: .35em;
+  vertical-align: -.12em;
+  fill: currentColor;
+}
 .md-ordered-list { margin: 0; padding-left: 3.5ch; list-style-position: outside; }
 .md-ordered-list > li { padding-left: .5ch; }
 .md-blank { display: block; height: 0.2lh; }

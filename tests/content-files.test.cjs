@@ -357,6 +357,82 @@ test("water browser previews immediately, switches panes and preserves command i
   assert.equal(key("ArrowDown"), true);
 });
 
+test("echoes samples paragraphs, adds filename sources, handles failures and preserves cleared output", async () => {
+  const files = { '/.echoes/music/a.md': { echo: true, type: 'text' },
+    '/.echoes/book/notes/b.md': { echo: true, type: 'text' }, '/.echoes/c.md': { echo: true, type: 'text' },
+    '/books/ignore.md': { type: 'text' } };
+  class Node {
+    constructor() {
+      this.children = []; this.isConnected = true;
+      this.style = { setProperty: (key, value) => { this.style[key] = value; } };
+    }
+    appendChild(child) { this.children.push(child); }
+    insertBefore(child) { this.children.unshift(child); }
+  }
+  const slots = [], errors = [], notices = [], requested = [], pending = new Map();
+  let random = 0;
+  const context = vm.createContext({ FILES: files,
+    Math: { random: () => random, floor: Math.floor, min: Math.min },
+    document: { createElement: () => new Node() },
+    basename: path => path.split('/').at(-1),
+    window: { FS: { readFile(path) {
+      requested.push(path);
+      return new Promise((resolve, reject) => pending.set(path, { resolve, reject }));
+    } } },
+    row(text, cls) { const slot = new Node(); slot.textContent = text; slot.className = cls; slots.push(slot); return slot; },
+    printErr: text => errors.push(text), print: text => notices.push(text),
+    renderMarkdown: (text, target) => { target.innerHTML = text; },
+  });
+  const terminal = source('terminal.js');
+  vm.runInContext(`const echoColors = new Map(); const commands = { ${terminal.slice(terminal.indexOf('    echoes: {'), terminal.indexOf('    "make-a-wish": {'))} }; this.echoes = commands.echoes;`, context);
+  const settle = async () => { for (let i = 0; i < 12; i++) await Promise.resolve(); };
+  const resolveFiles = () => {
+    pending.get('/.echoes/music/a.md').resolve('第一条\r\n续行\r\n \r\n第二条\n\n');
+    pending.get('/.echoes/book/notes/b.md').resolve('第三条');
+    pending.get('/.echoes/c.md').reject(new Error('读取失败'));
+  };
+  for (const args of [['-n', '0'], ['-n', '-1'], ['-n', '1.5'], ['-n', '9007199254740992'], ['-n'], ['foo'], ['-n', '2', 'extra']]) context.echoes.run(args);
+  assert.equal(errors.length, 7);
+  assert.equal(slots.length, 0);
+  context.echoes.run(['-n', '5']);
+  assert(!requested.includes('/books/ignore.md'));
+  resolveFiles();
+  await settle();
+  const quotes = slots[0].children.filter(node => node.className === 'echo-excerpt');
+  assert.equal(quotes.length, 3);
+  assert(quotes.every(quote => /^hsl\(\d+ \d+% \d+%\)$/.test(quote.style['--echo-ink'])));
+  assert.equal(new Set(quotes.map(quote => quote.style['--echo-ink'])).size, 3);
+  const edge = decodeURIComponent(quotes[0].style['--echo-edge']);
+  assert(edge.includes('viewBox="0 0 8 240"'));
+  assert.equal((edge.match(/C/g) || []).length, 20);
+  assert.deepEqual(quotes.map(node => node.children[0].innerHTML), ['第一条\n续行', '第二条', '第三条']);
+  assert.deepEqual(quotes.map(node => node.children[1].textContent), ['♪ —— a', '♪ —— a', '—— b']);
+  assert.match(quotes[2].children[1].children[0].innerHTML, /<svg class="echo-book"/);
+  assert.match(quotes[2].children[1].children[0].innerHTML, /fill-rule="evenodd"/);
+  assert.equal(new Set(quotes.map(node => node.children[0].innerHTML)).size, 3);
+  assert(slots[0].children.some(node => /共有 3 条/.test(node.textContent || '')));
+  random = .999;
+  context.echoes.run([]);
+  resolveFiles();
+  await settle();
+  assert.equal(slots[1].children.at(-1).children[0].innerHTML, '第三条');
+  assert.notEqual(slots[1].children.at(-1).style['--echo-ink'], quotes[0].style['--echo-ink']);
+  assert.equal(slots[1].children.at(-1).style['--echo-ink'], quotes[2].style['--echo-ink']);
+  assert.notEqual(slots[1].children.at(-1).style['--echo-edge'], quotes[0].style['--echo-edge']);
+  context.echoes.run([]);
+  slots[2].isConnected = false;
+  resolveFiles();
+  await settle();
+  assert.equal(slots[2].children.length, 0);
+  context.echoes.run([]);
+  for (const { reject } of pending.values()) reject(new Error('离线'));
+  await settle();
+  assert.equal(slots[3].className, 'row bad');
+  for (const file of Object.values(files)) delete file.echo;
+  context.echoes.run([]);
+  assert.match(notices.at(-1), /还没有摘录/);
+});
+
 test("Markdown renders safe links and strikethrough while preserving literal code", () => {
   const context = vm.createContext({});
   const terminal = source("terminal.js");
@@ -423,6 +499,8 @@ test("cat preserves glob order, escapes Markdown and renders txt literally", asy
   `, context);
   assert(!context.listDir("/").includes(".diary"));
   assert(context.listDir("/", true).includes(".diary"));
+  assert(!context.listDir("/").includes(".echoes"));
+  assert(context.listDir("/", true).includes(".echoes"));
   assert(context.listDir("/books").includes("罐头厂街.md"));
   assert.deepEqual(Array.from(context.listDir("/weather/rain")).sort(),
     ["changing", "heavy", "light", "medium", "readme.md"]);

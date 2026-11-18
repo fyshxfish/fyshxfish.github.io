@@ -13,7 +13,7 @@ from urllib.parse import urlsplit
 ROOT = Path(__file__).resolve().parent.parent
 TEXT_ROOTS = (("content/books", "/books"), ("content/.diary", "/.diary"),
               ("content/pages", ""), ("content/water", "/water"),
-              ("content/ink", "/ink"))
+              ("content/ink", "/ink"), ("content/.echoes", "/.echoes"))
 IMAGE_ROOTS = {"content/water", "content/ink"}
 IMAGE_EXTENSIONS = {".jpg", ".jpeg", ".png", ".webp", ".gif", ".avif"}
 
@@ -36,6 +36,8 @@ def generate_index(root=ROOT):
             content = path.read_bytes()
             if not is_image:
                 content.decode("utf-8")  # Fail at build time if a document isn't UTF-8.
+                if folder == "content/.echoes" and not content.decode("utf-8").strip():
+                    continue
             files[virtual] = {
                 "type": "image" if is_image else "text",
                 "src": path.relative_to(root).as_posix(),
@@ -43,6 +45,8 @@ def generate_index(root=ROOT):
             }
             if not is_image:
                 files[virtual]["format"] = "markdown" if path.suffix.lower() == ".md" else "text"
+                if folder == "content/.echoes":
+                    files[virtual]["echo"] = True
                 if folder == "content/water":
                     files[virtual]["internal"] = True
     for virtual, entry in files.items():
