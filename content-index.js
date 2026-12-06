@@ -42,60 +42,6 @@
     "revision": "16bc9d7ac004",
     "format": "text"
   },
-  "/books/博尔赫斯.md": {
-    "type": "text",
-    "src": "content/books/博尔赫斯.md",
-    "revision": "5fe9f3be341d",
-    "format": "markdown"
-  },
-  "/books/夜色温柔.md": {
-    "type": "text",
-    "src": "content/books/夜色温柔.md",
-    "revision": "f6ecac5749f6",
-    "format": "markdown"
-  },
-  "/books/大师和玛格丽特.md": {
-    "type": "text",
-    "src": "content/books/大师和玛格丽特.md",
-    "revision": "6dbd9c4e528d",
-    "format": "markdown"
-  },
-  "/books/少年维特的烦恼.md": {
-    "type": "text",
-    "src": "content/books/少年维特的烦恼.md",
-    "revision": "7177b1a643f7",
-    "format": "markdown"
-  },
-  "/books/恋人絮语.md": {
-    "type": "text",
-    "src": "content/books/恋人絮语.md",
-    "revision": "37442f6c42fa",
-    "format": "markdown"
-  },
-  "/books/族长的秋天.md": {
-    "type": "text",
-    "src": "content/books/族长的秋天.md",
-    "revision": "02c77ac2712d",
-    "format": "markdown"
-  },
-  "/books/浮士德.md": {
-    "type": "text",
-    "src": "content/books/浮士德.md",
-    "revision": "827dcaae4292",
-    "format": "markdown"
-  },
-  "/books/潘达雷昂上尉与劳军女郎.md": {
-    "type": "text",
-    "src": "content/books/潘达雷昂上尉与劳军女郎.md",
-    "revision": "08752285178e",
-    "format": "markdown"
-  },
-  "/books/罐头厂街.md": {
-    "type": "text",
-    "src": "content/books/罐头厂街.md",
-    "revision": "2af66643c347",
-    "format": "markdown"
-  },
   "/ink/my_shelter.md": {
     "type": "text",
     "src": "content/ink/my_shelter.md",
@@ -172,19 +118,6 @@
     "format": "markdown",
     "internal": true
   },
-  "/water/261115-牢骚/image.png": {
-    "type": "image",
-    "src": "content/water/261115-牢骚/image.png",
-    "revision": "98191fbdca98",
-    "article": "/water/261115-牢骚/readme.md"
-  },
-  "/water/261115-牢骚/readme.md": {
-    "type": "text",
-    "src": "content/water/261115-牢骚/readme.md",
-    "revision": "99e94059943e",
-    "format": "markdown",
-    "internal": true
-  },
   "/water/261116/1.png": {
     "type": "image",
     "src": "content/water/261116/1.png",
@@ -205,6 +138,32 @@
     "type": "text",
     "src": "content/water/261116/readme.md",
     "revision": "29c8ad89b91b",
+    "format": "markdown",
+    "internal": true
+  },
+  "/water/261204-铃兰/3baf31ab8a63fccd7948ca64b3301b43.png": {
+    "type": "image",
+    "src": "content/water/261204-铃兰/3baf31ab8a63fccd7948ca64b3301b43.png",
+    "revision": "55c52629007a",
+    "article": "/water/261204-铃兰/readme.md"
+  },
+  "/water/261204-铃兰/readme.md": {
+    "type": "text",
+    "src": "content/water/261204-铃兰/readme.md",
+    "revision": "8df6713dde49",
+    "format": "markdown",
+    "internal": true
+  },
+  "/water/261205-Aa/9d3fc128c53c24aae9cd552087bdc6f2.png": {
+    "type": "image",
+    "src": "content/water/261205-Aa/9d3fc128c53c24aae9cd552087bdc6f2.png",
+    "revision": "1bef5258aa12",
+    "article": "/water/261205-Aa/readme.md"
+  },
+  "/water/261205-Aa/readme.md": {
+    "type": "text",
+    "src": "content/water/261205-Aa/readme.md",
+    "revision": "8993ec75a861",
     "format": "markdown",
     "internal": true
   },
@@ -258,5 +217,5 @@
     }
   }
   Object.assign(window.FS.files, files);
-  window.FS.updatedAt = "2026-11-18";
+  window.FS.updatedAt = "2026-12-06";
 })();
